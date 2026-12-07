@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Pruebas - Misiones de Entrega</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; background: #111; color: #eee; }
+    h1 { font-size: 20px; }
+    h2 { font-size: 18px; padding: 8px 12px; border-radius: 6px; display: inline-block; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 6px 10px; margin: 4px 0; border-radius: 4px; font-size: 14px; }
+    .ok { background: #12351f; color: #7CFC9A; }
+    .falla { background: #4a1414; color: #ff8a8a; }
+  </style>
+</head>
+<body>
+  <h1>Pruebas: Misiones de Entrega en GTA VI</h1>
+  <h2 id="resumen">Ejecutando pruebas...</h2>
+  <ul id="lista-pruebas"></ul>
+
+  <!-- El orden de estos scripts es importante -->
+  <script src="js/config.js"></script>
+  <script src="js/rng.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/dijkstra.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/tests.js"></script>
+</body>
+</html>

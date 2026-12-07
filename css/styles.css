@@ -1,0 +1,68 @@
+/* css/styles.css */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0; font-family: Arial, Helvetica, sans-serif;
+  background: #0b0f1a; color: #e5e7eb;
+}
+header { padding: 16px 24px; background: #111827; border-bottom: 2px solid #f59e0b; }
+header h1 { margin: 0 0 4px; font-size: 24px; color: #f59e0b; }
+header p { margin: 0; font-size: 14px; color: #9ca3af; }
+main { padding: 16px 24px; max-width: 1200px; margin: 0 auto; }
+
+/* Selección de cargamento */
+#opciones-cargamento { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+.tarjeta {
+  flex: 1 1 220px; text-align: left; padding: 16px; cursor: pointer;
+  background: #1f2937; color: #e5e7eb; border: 2px solid #374151; border-radius: 10px;
+  font-size: 14px;
+}
+.tarjeta:hover { border-color: #f59e0b; background: #273244; }
+.tarjeta strong { display: block; font-size: 18px; margin-bottom: 6px; color: #f59e0b; }
+
+/* Tablero */
+.tablero { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.mapa-caja { flex: 3 1 560px; }
+#mapa { width: 100%; height: auto; background: #0f172a; border: 1px solid #374151; border-radius: 10px; }
+.leyenda { font-size: 12px; color: #9ca3af; line-height: 1.5; }
+.panel { flex: 1 1 280px; background: #111827; border: 1px solid #374151; border-radius: 10px; padding: 14px; }
+.panel dl { margin: 0; }
+.panel dt { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+.panel dd { margin: 2px 0 0; font-size: 16px; font-weight: bold; }
+
+.botones { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+button {
+  padding: 10px; font-size: 14px; font-weight: bold; cursor: pointer;
+  border: none; border-radius: 6px; background: #f59e0b; color: #111827;
+}
+button:hover:not(:disabled) { background: #fbbf24; }
+button:disabled { background: #374151; color: #6b7280; cursor: not-allowed; }
+button.secundario { background: #4b5563; color: #e5e7eb; }
+.mensaje { min-height: 40px; font-size: 14px; color: #93c5fd; }
+.mensaje.error { color: #fca5a5; }
+
+#resultado { margin-top: 10px; padding: 12px; border-radius: 8px; background: #12351f; border: 1px solid #4ade80; }
+#resultado h3 { margin: 0 0 6px; color: #7cfc9a; }
+#resultado p { margin: 0; font-size: 14px; line-height: 1.5; }
+
+/* Elementos del SVG */
+.calle-halo-gps { stroke: #38bdf8; stroke-width: 9; opacity: 0.55; stroke-linecap: round; }
+.calle { stroke-width: 3; stroke-linecap: round; }
+.etiqueta-peso {
+  font-size: 15px; font-weight: bold; fill: #f9fafb; text-anchor: middle;
+  paint-order: stroke; stroke: #0f172a; stroke-width: 5px;
+}
+.vertice circle.base { fill: #1e293b; stroke: #64748b; stroke-width: 3; }
+.vertice.refugio circle.base { fill: #14532d; stroke: #4ade80; }
+.vertice.destino circle.base { fill: #7c2d12; stroke: #fb923c; }
+.vertice.vecino { cursor: pointer; }
+.vertice.vecino circle.base { stroke: #38bdf8; stroke-width: 5; }
+.vertice.vecino:hover circle.base { fill: #0c4a6e; }
+.nombre-vertice { font-size: 13px; fill: #cbd5e1; text-anchor: middle; }
+.marca { font-size: 15px; font-weight: bold; fill: #f9fafb; text-anchor: middle; }
+.jugador circle { fill: #facc15; stroke: #111827; stroke-width: 2; }
+.jugador text { font-size: 12px; font-weight: bold; fill: #111827; text-anchor: middle; }
+.adv-policia { fill: #3b82f6; }
+.adv-banda { fill: #ef4444; }
+.adv-texto { font-size: 11px; font-weight: bold; fill: #fff; text-anchor: middle; }

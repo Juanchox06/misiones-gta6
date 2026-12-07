@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Misiones de Entrega en GTA VI</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Misiones de Entrega en GTA VI</h1>
+    <p>Lleva el cargamento por la ruta de menor costo. Matemáticas Discretas I: teoría de grafos y Dijkstra.</p>
+  </header>
+
+  <main>
+    <!-- Pantalla 1: elegir cargamento -->
+    <section id="pantalla-inicio">
+      <h2>Elige tu cargamento</h2>
+      <p id="texto-ruta"></p>
+      <div id="opciones-cargamento"></div>
+    </section>
+
+    <!-- Pantalla 2: el juego -->
+    <section id="pantalla-juego" hidden>
+      <div class="tablero">
+        <div class="mapa-caja">
+          <svg id="mapa" viewBox="0 0 800 500" role="img" aria-label="Mapa de la ciudad"></svg>
+          <p class="leyenda">
+            Número en la calle = costo w. Verde = barata, rojo = cara. Los vértices con borde celeste son tus movimientos posibles.
+            <b>P</b> = policía, <b>B</b> = banda, <b>R</b> = refugio, <b>S</b> = salida, <b>★</b> = destino, <b>Tú</b> = tu posición.
+            Pasa el mouse sobre una calle para ver el desglose b + c + m·d.
+          </p>
+        </div>
+
+        <aside class="panel">
+          <dl>
+            <dt>Turno</dt><dd id="p-turno">0</dd>
+            <dt>Estado de la misión</dt><dd id="p-estado">-</dd>
+            <dt>Cargamento</dt><dd id="p-cargamento">-</dd>
+            <dt>Ubicación</dt><dd id="p-ubicacion">-</dd>
+            <dt>Costo acumulado</dt><dd id="p-acumulado">0</dd>
+            <dt>Costo de la ruta GPS</dt><dd id="p-gps-costo">GPS apagado</dd>
+            <dt>Ruta GPS</dt><dd id="p-gps-ruta">-</dd>
+            <dt>Costo de referencia C_ref (G_0)</dt><dd id="p-ref">-</dd>
+          </dl>
+
+          <div class="botones">
+            <button id="btn-gps" type="button">Activar GPS (Dijkstra)</button>
+            <button id="btn-esperar" type="button">Esperar en refugio (costo 1)</button>
+            <button id="btn-nueva" type="button" class="secundario">Nueva misión</button>
+          </div>
+
+          <p id="mensaje" class="mensaje"></p>
+
+          <div id="resultado" hidden>
+            <h3 id="res-titulo"></h3>
+            <p id="res-detalle"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- El orden de estos scripts es importante -->
+  <script src="js/config.js"></script>
+  <script src="js/rng.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/dijkstra.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
