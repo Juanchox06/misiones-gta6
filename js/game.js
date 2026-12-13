@@ -71,6 +71,9 @@ function crearJuego(cargamento, semilla) {
     historial: [],          // { turno, tipo, desde, hasta, costo }
     gpsActivo: false,
     rutaGPS: null,          // { camino, aristas, costo } o null
+    gpsSinRuta: false,      // NUEVO: true si el GPS está activo pero no existe ruta
+    gpsTurnoCalculo: null,  // NUEVO: turno en que se calculó la ruta mostrada
+    gpsRecalculos: 0,       // NUEVO: cuántas veces se ha ejecutado Dijkstra para el GPS
     costoReferencia: 0,
     terminado: false,
     calificacion: null      // { nota, etiqueta } cuando termina
@@ -97,6 +100,7 @@ function pesoActual(estado, aristaId) {
 
 // Ejecuta Dijkstra desde la posición actual hasta el destino sobre G_t.
 // Devuelve { camino: [vértices], aristas: [ids de calles], costo } o null.
+// Solo CALCULA: no modifica el estado.
 function calcularRutaGPS(estado) {
   const pesoDe = function (aristaId) { return pesoActual(estado, aristaId); };
   const resultado = dijkstra(MAPA, estado.jugador, pesoDe);
@@ -110,24 +114,39 @@ function calcularRutaGPS(estado) {
   return { camino: camino, aristas: aristas, costo: resultado.dist[estado.destino] };
 }
 
-// Activa el GPS y calcula la ruta. No cuesta nada ni consume turno.
+// NUEVO: calcula la ruta con Dijkstra desde la posición ACTUAL y GUARDA el resultado
+// en el estado, reemplazando la ruta anterior. Si no hay ruta, rutaGPS queda en null
+// y gpsSinRuta en true (así la interfaz puede avisarlo). Devuelve la ruta o null.
+function recalcularGPS(estado) {
+  const ruta = calcularRutaGPS(estado);
+  estado.rutaGPS = ruta;
+  estado.gpsSinRuta = (ruta === null);
+  estado.gpsTurnoCalculo = estado.turno;
+  estado.gpsRecalculos += 1;
+  return ruta;
+}
+
+// Activa el GPS y calcula la ruta (cálculo manual). No cuesta nada ni consume turno.
 function activarGPS(estado) {
   estado.gpsActivo = true;
-  estado.rutaGPS = calcularRutaGPS(estado);
+  recalcularGPS(estado);
 }
 
 // Apaga el GPS y borra la ruta mostrada.
 function desactivarGPS(estado) {
   estado.gpsActivo = false;
   estado.rutaGPS = null;
+  estado.gpsSinRuta = false;
 }
 
 // Si el GPS está activo, recalcula la ruta (se llama tras cada turno).
+// Si la misión terminó, borra la ruta.
 function actualizarGPSSiActivo(estado) {
-  if (estado.gpsActivo && !estado.terminado) {
-    estado.rutaGPS = calcularRutaGPS(estado);
-  } else if (estado.terminado) {
+  if (estado.terminado) {
     estado.rutaGPS = null;
+    estado.gpsSinRuta = false;
+  } else if (estado.gpsActivo) {
+    recalcularGPS(estado);
   }
 }
 
@@ -164,6 +183,11 @@ function registrarAccion(estado, tipo, desde, hasta, costo) {
 }
 
 // Mover al jugador a un vértice vecino. Devuelve { ok, mensaje, costo }.
+// Orden de un movimiento válido:
+//   1) se cobra el peso de G_t y sube el turno
+//   2) se mueve el jugador
+//   3) si llegó al destino, termina; si no, el mundo cambia (congestión y adversarios)
+//   4) si el GPS está activo, se recalcula con Dijkstra desde la NUEVA posición
 function moverJugador(estado, vertice) {
   if (estado.terminado) {
     return { ok: false, mensaje: "La misión ya terminó." };

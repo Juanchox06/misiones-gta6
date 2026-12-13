@@ -24,6 +24,8 @@ function colorPorPeso(peso) {
 }
 
 // Dibuja todo el mapa. alClickVertice(id) se llama al hacer clic en un vértice.
+// Se borra todo el SVG y se vuelve a dibujar, así la ruta GPS anterior desaparece
+// y solo se muestra la que está guardada ahora en estado.rutaGPS.
 function dibujarMapa(estado, alClickVertice) {
   const svg = document.getElementById("mapa");
   svg.innerHTML = "";
@@ -124,14 +126,22 @@ function actualizarPanel(estado) {
   else if (estaEnRefugio(estado)) textoEstado = "En refugio seguro";
   document.getElementById("p-estado").textContent = textoEstado;
 
-  // GPS
+  // GPS: hay cuatro casos posibles
+  const elGpsCosto = document.getElementById("p-gps-costo");
+  const elGpsRuta = document.getElementById("p-gps-ruta");
   if (estado.rutaGPS) {
-    document.getElementById("p-gps-costo").textContent = String(estado.rutaGPS.costo);
-    document.getElementById("p-gps-ruta").textContent = estado.rutaGPS.camino
+    // Caso 1: hay ruta calculada
+    elGpsCosto.textContent = estado.rutaGPS.costo + " (calculada en el turno " + estado.gpsTurnoCalculo + ")";
+    elGpsRuta.textContent = estado.rutaGPS.camino
       .map(function (id) { return MAPA.vertices[id].nombre; }).join(" → ");
+  } else if (estado.gpsActivo && estado.gpsSinRuta && !estado.terminado) {
+    // Caso 2: GPS encendido pero no existe camino hacia el destino
+    elGpsCosto.textContent = "Sin ruta disponible";
+    elGpsRuta.textContent = "No existe un camino hacia el destino con las calles actuales.";
   } else {
-    document.getElementById("p-gps-costo").textContent = estado.terminado ? "-" : "GPS apagado";
-    document.getElementById("p-gps-ruta").textContent = "-";
+    // Casos 3 y 4: GPS apagado, o misión terminada
+    elGpsCosto.textContent = estado.terminado ? "-" : "GPS apagado";
+    elGpsRuta.textContent = "-";
   }
 
   // Botones

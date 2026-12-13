@@ -50,13 +50,25 @@ function alClickVertice(id) {
   if (estado === null) return;
   const resultado = moverJugador(estado, id);
   if (resultado.ok) {
-    mostrarMensaje(resultado.mensaje, false);
+    let texto = resultado.mensaje;
+    let hayProblema = false;
+    // Si el GPS está activo, moverJugador ya lo recalculó: avisamos qué pasó
+    if (estado.gpsActivo && !estado.terminado) {
+      if (estado.gpsSinRuta) {
+        texto += " GPS: no existe una ruta disponible hacia el destino con las calles actuales.";
+        hayProblema = true;
+      } else {
+        texto += " GPS recalculado desde tu nueva posición: ruta de costo " + estado.rutaGPS.costo + ".";
+      }
+    }
+    mostrarMensaje(texto, hayProblema);
   } else {
     mostrarMensaje(resultado.mensaje, true);
   }
   refrescar();
 }
 
+// Botón GPS: activa (cálculo manual con Dijkstra) o desactiva
 function alClickGPS() {
   if (estado === null || estado.terminado) return;
   if (estado.gpsActivo) {
@@ -64,7 +76,11 @@ function alClickGPS() {
     mostrarMensaje("GPS apagado.", false);
   } else {
     activarGPS(estado);
-    mostrarMensaje("GPS activo: ruta de menor costo (Dijkstra) resaltada en celeste. Se recalcula en cada turno.", false);
+    if (estado.gpsSinRuta) {
+      mostrarMensaje("GPS activo, pero no existe una ruta disponible hacia el destino con las calles actuales.", true);
+    } else {
+      mostrarMensaje("GPS activo: ruta de menor costo (Dijkstra) resaltada en celeste. Se recalcula en cada turno.", false);
+    }
   }
   refrescar();
 }
@@ -72,7 +88,17 @@ function alClickGPS() {
 function alClickEsperar() {
   if (estado === null) return;
   const resultado = esperar(estado);
-  mostrarMensaje(resultado.mensaje, !resultado.ok);
+  let texto = resultado.mensaje;
+  let hayProblema = !resultado.ok;
+  if (resultado.ok && estado.gpsActivo && !estado.terminado) {
+    if (estado.gpsSinRuta) {
+      texto += " GPS: no existe una ruta disponible hacia el destino con las calles actuales.";
+      hayProblema = true;
+    } else {
+      texto += " GPS recalculado: ruta de costo " + estado.rutaGPS.costo + ".";
+    }
+  }
+  mostrarMensaje(texto, hayProblema);
   refrescar();
 }
 

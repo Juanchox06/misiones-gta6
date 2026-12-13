@@ -361,6 +361,101 @@ function ejecutarTodasLasPruebas() {
     afirmar(n >= 0 && n <= 100, "nota fuera de [0,100]");
   });
 
+  // ===== GPS: RECÁLCULO AUTOMÁTICO (NUEVO) =====
+  ejecutarPrueba("GPS activo: tras un movimiento válido se recalcula solo, desde la nueva posición y de forma óptima", function () {
+    const estado = crearJuego("robada", 21);
+    activarGPS(estado);
+    afirmar(estado.gpsRecalculos === 1, "activar el GPS debe contar como 1 cálculo manual");
+    const vecino = vecinosDelJugador(estado)[0].vecino;
+    const r = moverJugador(estado, vecino);
+    afirmar(r.ok === true, "el movimiento debía ser válido");
+    afirmar(estado.gpsRecalculos === 2, "el GPS debía recalcularse tras el movimiento");
+    afirmar(estado.gpsTurnoCalculo === estado.turno, "la ruta debe estar calculada en el turno actual");
+    afirmar(estado.rutaGPS !== null && estado.gpsSinRuta === false, "debe haber ruta");
+    afirmar(estado.rutaGPS.camino[0] === estado.jugador, "la ruta debe empezar en la NUEVA posición");
+    afirmar(estado.rutaGPS.camino[estado.rutaGPS.camino.length - 1] === estado.destino, "la ruta debe terminar en el destino");
+    // Debe ser óptima con los pesos NUEVOS (después de mover congestión y adversarios)
+    const pesoDe = function (id) { return pesoActual(estado, id); };
+    const exacto = minimoPorFuerzaBruta(MAPA, pesoDe, estado.jugador, estado.destino);
+    afirmar(estado.rutaGPS.costo === exacto, "GPS=" + estado.rutaGPS.costo + " fuerza bruta=" + exacto);
+  });
+
+  ejecutarPrueba("GPS apagado: moverse NO calcula ninguna ruta", function () {
+    const estado = crearJuego("favor", 22);
+    const r = moverJugador(estado, vecinosDelJugador(estado)[0].vecino);
+    afirmar(r.ok === true, "el movimiento debía ser válido");
+    afirmar(estado.gpsRecalculos === 0, "no debía recalcular con el GPS apagado");
+    afirmar(estado.rutaGPS === null, "no debe haber ruta con el GPS apagado");
+  });
+
+  ejecutarPrueba("GPS: la ruta anterior se reemplaza por la nueva aunque el jugador se salga de la ruta", function () {
+    const estado = crearJuego("contrabando", 23);
+    activarGPS(estado);
+    const anterior = estado.rutaGPS;
+    const fuera = vecinosDelJugador(estado).find(function (m) { return m.vecino !== anterior.camino[1]; });
+    afirmar(fuera !== undefined, "el origen debe tener un vecino fuera de la ruta");
+    moverJugador(estado, fuera.vecino);
+    afirmar(estado.rutaGPS !== anterior, "debe ser un objeto de ruta nuevo");
+    afirmar(estado.rutaGPS.camino[0] === fuera.vecino, "la nueva ruta debe empezar donde está el jugador ahora");
+    afirmar(anterior.camino[0] === CONFIG.ORIGEN, "la ruta anterior empezaba en el origen");
+  });
+
+  ejecutarPrueba("GPS activo durante toda la partida: un recálculo por turno y siempre igual a un Dijkstra nuevo", function () {
+    for (const c of Object.keys(CONFIG.CARGAMENTOS)) {
+      const estado = crearJuego(c, 33);
+      activarGPS(estado);
+      let pasos = 0;
+      while (!estado.terminado && pasos < 1000) {
+        const antes = estado.gpsRecalculos;
+        const r = moverJugador(estado, estado.rutaGPS.camino[1]);
+        afirmar(r.ok === true, "el GPS sugirió un movimiento inválido");
+        pasos++;
+        if (estado.terminado) {
+          afirmar(estado.rutaGPS === null, "al terminar, la ruta debe borrarse");
+        } else {
+          afirmar(estado.gpsRecalculos === antes + 1, "debía haber exactamente un recálculo por turno");
+          const fresca = calcularRutaGPS(estado);
+          afirmar(estado.rutaGPS.camino[0] === estado.jugador, "la ruta debe empezar en el jugador");
+          afirmar(estado.rutaGPS.costo === fresca.costo, "el costo no coincide con un Dijkstra nuevo");
+          afirmar(estado.rutaGPS.camino.join("-") === fresca.camino.join("-"), "el camino no coincide con un Dijkstra nuevo");
+        }
+      }
+      afirmar(estado.terminado, "la partida no terminó (" + c + ")");
+    }
+  });
+
+  ejecutarPrueba("GPS sin ruta disponible: rutaGPS es null, gpsSinRuta es true y se recupera cuando vuelve a haber ruta", function () {
+    const estado = crearJuego("favor", 44);   // se crea con el mapa normal
+    const adyacenciaOriginal = MAPA.adyacencia;
+    try {
+      // Simulamos un destino aislado: quitamos de la adyacencia todas las calles hacia el vértice 11
+      MAPA.adyacencia = adyacenciaOriginal.map(function (lista) {
+        return lista.filter(function (item) { return item.vecino !== CONFIG.DESTINO; });
+      });
+      activarGPS(estado);
+      afirmar(estado.rutaGPS === null, "no debe haber ruta");
+      afirmar(estado.gpsSinRuta === true, "gpsSinRuta debe ser true");
+      const r = moverJugador(estado, 1);
+      afirmar(r.ok === true, "moverse sigue siendo posible");
+      afirmar(estado.rutaGPS === null && estado.gpsSinRuta === true, "tras el movimiento sigue sin ruta");
+      afirmar(estado.gpsActivo === true, "el GPS sigue activo");
+    } finally {
+      MAPA.adyacencia = adyacenciaOriginal; // siempre se restaura el mapa
+    }
+    activarGPS(estado); // cálculo manual con el mapa normal
+    afirmar(estado.rutaGPS !== null && estado.gpsSinRuta === false, "con el mapa normal debe volver a haber ruta");
+  });
+
+  ejecutarPrueba("GPS manual: apagar y volver a activar calcula la ruta de nuevo", function () {
+    const estado = crearJuego("robada", 55);
+    activarGPS(estado);
+    desactivarGPS(estado);
+    afirmar(estado.rutaGPS === null && estado.gpsActivo === false, "debe quedar apagado y sin ruta");
+    activarGPS(estado);
+    afirmar(estado.gpsRecalculos === 2, "cada activación manual ejecuta Dijkstra");
+    afirmar(estado.rutaGPS !== null && estado.rutaGPS.camino[0] === estado.jugador, "debe haber ruta desde el jugador");
+  });
+
   // ===== RESUMEN =====
   const resumen = document.getElementById("resumen");
   if (resumen) {
