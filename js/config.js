@@ -1,12 +1,10 @@
-// js/config.js
+
 // Constantes del juego. Si quieres cambiar una regla, casi siempre es aquí.
 
 const CONFIG = {
-  // Intersecciones de inicio y destino (ids del mapa en graph.js)
   ORIGEN: 0,
   DESTINO: 11,
 
-  // Congestión c_t(e): entero entre 0 y C_MAX
   C_MAX: 6,
   CONGESTION_INICIAL_MAX: 2,     // al empezar, c_0(e) está entre 0 y 2
   PROB_CAMBIO_CONGESTION: 0.15,  // probabilidad de que una calle cambie ±1 cada turno
