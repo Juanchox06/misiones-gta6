@@ -1,4 +1,3 @@
-// js/main.js
 // Conecta botones y clics con la lógica del juego (game.js) y el dibujo (render.js).
 
 let estado = null; // partida actual (null mientras no se haya elegido cargamento)
