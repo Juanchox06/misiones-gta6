@@ -1,5 +1,3 @@
-
-// js/rng.js
 // Generador de números pseudoaleatorios con semilla (algoritmo mulberry32).
 // Con la misma semilla produce siempre la misma secuencia: así las pruebas
 // y las partidas se pueden reproducir.
