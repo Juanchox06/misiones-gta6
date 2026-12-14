@@ -1,9 +1,5 @@
-// js/graph.js
 // Define el grafo de la ciudad G = (V, E) y la función de pesos w_t(e, q).
 // Este archivo NO toca el DOM (la página).
-//
-// Un "grafo" en este proyecto es un objeto con esta forma:
-//   { numVertices, aristas: [{id, u, v, base}], adyacencia: [[{vecino, aristaId}]] }
 
 // Construye un grafo no dirigido (calles de doble sentido) a partir de sus aristas.
 function crearGrafo(numVertices, aristas) {
@@ -30,7 +26,6 @@ function buscarAristaId(grafo, u, v) {
 
 // ---------------------------------------------------------------
 // Mapa de la ciudad: 12 intersecciones (V) y 18 calles (E)
-// Las coordenadas x, y son para dibujar en SVG (viewBox 800 x 500).
 // ---------------------------------------------------------------
 const VERTICES = [
   { id: 0,  nombre: "Puerto",     x: 100, y: 80,  refugio: false },
