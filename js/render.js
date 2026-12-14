@@ -1,4 +1,3 @@
-// js/render.js
 // Dibuja el mapa SVG y actualiza el panel de información.
 // Usa: MAPA, CONFIG, pesoActual, vecinosDelJugador, calcularPeligroArista,
 //      estaEnRefugio (de graph.js, config.js y game.js). NO cambia el estado del juego.
