@@ -1,15 +1,6 @@
-// js/game.js
-// Estado de la partida y reglas de cada turno. NO toca el DOM.
-//
-// Modelo: G_t = (V, E, w_t), con w_t(e,q) = b(e) + c_t(e) + m(q) * d_t(e).
-// El tiempo avanza por turnos: solo cuando el jugador hace una acción válida
-// (mover o esperar en un refugio). El mundo se actualiza DESPUÉS de esa acción.
-// El costo de cada acción se cobra con los pesos de G_t, es decir, ANTES de
-// que el mundo cambie.
 
-// ---------------------------------------------------------------
-// Utilidades
-// ---------------------------------------------------------------
+// Estado de la partida y reglas de cada turno. NO toca el DOM.
+// Modelo: G_t = (V, E, w_t), con w_t(e,q) = b(e) + c_t(e) + m(q) * d_t(e).
 
 // Ids de los vértices que NO son refugio
 function verticesSinRefugio() {
@@ -26,12 +17,7 @@ function vecinosNoRefugio(vertice) {
   return lista;
 }
 
-// ---------------------------------------------------------------
-// Crear una partida
-// ---------------------------------------------------------------
-
 // cargamento: "favor" | "robada" | "contrabando"
-// semilla: opcional (número). Sin semilla se usa la hora actual.
 function crearJuego(cargamento, semilla) {
   if (!CONFIG.CARGAMENTOS[cargamento]) {
     throw new Error("Cargamento desconocido: " + cargamento);
@@ -68,21 +54,17 @@ function crearJuego(cargamento, semilla) {
     congestion: congestion,
     adversarios: adversarios,
     costoAcumulado: 0,
-    historial: [],          // { turno, tipo, desde, hasta, costo }
+    historial: [],          
     gpsActivo: false,
-    rutaGPS: null,          // { camino, aristas, costo } o null
+    rutaGPS: null,          
     gpsSinRuta: false,      // NUEVO: true si el GPS está activo pero no existe ruta
     gpsTurnoCalculo: null,  // NUEVO: turno en que se calculó la ruta mostrada
     gpsRecalculos: 0,       // NUEVO: cuántas veces se ha ejecutado Dijkstra para el GPS
     costoReferencia: 0,
     terminado: false,
-    calificacion: null      // { nota, etiqueta } cuando termina
+    calificacion: null     
   };
 
-  // C_ref: costo del camino mínimo en G_0 (pesos iniciales) con el cargamento elegido.
-  // IMPORTANTE: es una referencia INICIAL, no un óptimo "clarividente" de toda la
-  // partida, porque los pesos cambian mientras se juega. Por eso el jugador puede
-  // pagar menos que C_ref por suerte, y por eso la nota tiene tope de 100.
   estado.costoReferencia = calcularRutaGPS(estado).costo;
 
   return estado;
@@ -114,9 +96,6 @@ function calcularRutaGPS(estado) {
   return { camino: camino, aristas: aristas, costo: resultado.dist[estado.destino] };
 }
 
-// NUEVO: calcula la ruta con Dijkstra desde la posición ACTUAL y GUARDA el resultado
-// en el estado, reemplazando la ruta anterior. Si no hay ruta, rutaGPS queda en null
-// y gpsSinRuta en true (así la interfaz puede avisarlo). Devuelve la ruta o null.
 function recalcularGPS(estado) {
   const ruta = calcularRutaGPS(estado);
   estado.rutaGPS = ruta;
@@ -150,10 +129,6 @@ function actualizarGPSSiActivo(estado) {
   }
 }
 
-// ---------------------------------------------------------------
-// Consultas para la interfaz
-// ---------------------------------------------------------------
-
 function estaEnRefugio(estado) {
   return MAPA.vertices[estado.jugador].refugio;
 }
@@ -171,9 +146,6 @@ function vecinosDelJugador(estado) {
   return lista;
 }
 
-// ---------------------------------------------------------------
-// Acciones del jugador
-// ---------------------------------------------------------------
 
 // Anota una acción: suma el costo, guarda historial y pasa al turno siguiente.
 function registrarAccion(estado, tipo, desde, hasta, costo) {
@@ -183,11 +155,7 @@ function registrarAccion(estado, tipo, desde, hasta, costo) {
 }
 
 // Mover al jugador a un vértice vecino. Devuelve { ok, mensaje, costo }.
-// Orden de un movimiento válido:
-//   1) se cobra el peso de G_t y sube el turno
-//   2) se mueve el jugador
-//   3) si llegó al destino, termina; si no, el mundo cambia (congestión y adversarios)
-//   4) si el GPS está activo, se recalcula con Dijkstra desde la NUEVA posición
+
 function moverJugador(estado, vertice) {
   if (estado.terminado) {
     return { ok: false, mensaje: "La misión ya terminó." };
@@ -197,7 +165,7 @@ function moverJugador(estado, vertice) {
     return { ok: false, mensaje: "Solo puedes moverte a una intersección vecina." };
   }
 
-  const costo = pesoActual(estado, aristaId); // se cobra con los pesos de G_t
+  const costo = pesoActual(estado, aristaId); 
   const desde = estado.jugador;
   registrarAccion(estado, "mover", desde, vertice, costo);
   estado.jugador = vertice;
@@ -205,7 +173,7 @@ function moverJugador(estado, vertice) {
   if (vertice === estado.destino) {
     finalizarMision(estado);
   } else {
-    avanzarMundo(estado); // el mundo se mueve DESPUÉS de un movimiento válido
+    avanzarMundo(estado); 
   }
   actualizarGPSSiActivo(estado);
 
@@ -230,9 +198,7 @@ function esperar(estado) {
   return { ok: true, mensaje: "Esperaste un turno en el refugio (costo " + CONFIG.COSTO_ESPERAR + ").", costo: CONFIG.COSTO_ESPERAR };
 }
 
-// ---------------------------------------------------------------
 // Actualización del mundo (t -> t+1)
-// ---------------------------------------------------------------
 
 function avanzarMundo(estado) {
   actualizarCongestion(estado);
@@ -262,9 +228,8 @@ function moverAdversarios(estado) {
   }
 }
 
-// ---------------------------------------------------------------
+
 // Fin de la misión y calificación
-// ---------------------------------------------------------------
 
 function finalizarMision(estado) {
   estado.terminado = true;
