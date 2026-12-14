@@ -1,9 +1,3 @@
-// js/dijkstra.js
-// Algoritmo de Dijkstra. Es "puro": no usa el DOM ni variables globales del juego,
-// solo recibe un grafo y una función que da el peso de cada arista.
-// Requiere que todos los pesos sean POSITIVOS (lo garantiza el Lema 1 del modelo).
-// Complejidad O(V^2): suficiente para 12 vértices y fácil de explicar.
-
 // grafo:   { numVertices, adyacencia }  (ver graph.js)
 // origen:  id del vértice de partida
 // pesoDe:  función (aristaId) => peso positivo de esa arista
@@ -27,7 +21,7 @@ function dijkstra(grafo, origen, pesoDe) {
         u = v;
       }
     }
-    if (u === -1) break; // lo que queda es inalcanzable
+    if (u === -1) break;
 
     // 2) Su distancia ya es definitiva
     fijado[u] = true;
